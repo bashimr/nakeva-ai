@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
+  <title>Screen Learning Bot High-Level Architecture</title>
+  <desc>Diagram showing flow: User &amp; Device Agent capture events to Ingestion, to Perception &amp; Abstraction, to Workflow Induction &amp; Store, to Planner &amp; Execution, with Feedback Loop to Learning, plus Oversight Console and Security/Observability cross-cutting.</desc>
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="boxGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <style>
+      text { font-family: 'Segoe UI', Arial, sans-serif; fill: #e2e8f0; font-size: 16px; }
+      .title { font-size:42px; font-weight:600; fill:#f1f5f9; }
+      .subtitle { font-size:20px; fill:#94a3b8; }
+      .box { fill:url(#boxGrad); stroke:#38bdf8; stroke-width:1.5; rx:10; }
+      .box2 { fill:#334155; stroke:#64748b; stroke-width:1.2; rx:10; }
+      .cross { fill:#475569; stroke:#94a3b8; stroke-width:1; rx:8; }
+      .arrow { stroke:#38bdf8; stroke-width:3; marker-end:url(#arrowHead); fill:none; }
+      .arrowLoop { stroke:#fbbf24; stroke-width:3; marker-end:url(#arrowHead); fill:none; stroke-dasharray:8 6; }
+      .labelSmall { font-size:13px; fill:#cbd5e1; }
+    </style>
+    <marker id="arrowHead" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#38bdf8" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1280" height="640" fill="url(#bgGrad)"/>
+
+  <!-- Title -->
+  <text x="50" y="70" class="title">Screen Learning &amp; Autonomous Workflow Platform</text>
+  <text x="52" y="105" class="subtitle">Observe. Induce. Execute. Learn. Govern.</text>
+
+  <!-- Layers row 1 -->
+  <rect class="box2" x="40" y="160" width="200" height="150" />
+  <text x="60" y="190">User +</text>
+  <text x="60" y="214">Device Agent</text>
+  <text class="labelSmall" x="60" y="238">Screen capture</text>
+  <text class="labelSmall" x="60" y="258">Events / A11y</text>
+  <text class="labelSmall" x="60" y="278">Redaction</text>
+
+  <rect class="box2" x="270" y="160" width="180" height="150" />
+  <text x="290" y="190">Ingestion</text>
+  <text class="labelSmall" x="290" y="214">gRPC / WebRTC</text>
+  <text class="labelSmall" x="290" y="234">Normalization</text>
+  <text class="labelSmall" x="290" y="254">Broker (Kafka)</text>
+
+  <rect class="box2" x="480" y="160" width="200" height="150" />
+  <text x="500" y="190">Perception &amp;</text>
+  <text x="500" y="214">Abstraction</text>
+  <text class="labelSmall" x="500" y="238">Vision + OCR</text>
+  <text class="labelSmall" x="500" y="258">Seq labeling</text>
+  <text class="labelSmall" x="500" y="278">Variables</text>
+
+  <rect class="box2" x="710" y="160" width="210" height="150" />
+  <text x="730" y="190">Workflow</text>
+  <text x="730" y="214">Induction &amp; Store</text>
+  <text class="labelSmall" x="730" y="238">Pattern mining</text>
+  <text class="labelSmall" x="730" y="258">Graph versioning</text>
+  <text class="labelSmall" x="730" y="278">Conditions</text>
+
+  <rect class="box2" x="950" y="160" width="260" height="150" />
+  <text x="970" y="190">Planner &amp; Execution</text>
+  <text class="labelSmall" x="970" y="214">Locator ensemble</text>
+  <text class="labelSmall" x="970" y="234">Retries / guardrails</text>
+  <text class="labelSmall" x="970" y="254">Shadow &amp; live run</text>
+  <text class="labelSmall" x="970" y="274">Post conditions</text>
+
+  <!-- Oversight Console -->
+  <rect class="box" x="250" y="340" width="350" height="140" />
+  <text x="270" y="372">Oversight Console</text>
+  <text class="labelSmall" x="270" y="396">Review steps &amp; diffs</text>
+  <text class="labelSmall" x="270" y="416">Confidence / Intervene</text>
+  <text class="labelSmall" x="270" y="436">Version approvals</text>
+
+  <!-- Learning Pipeline -->
+  <rect class="box" x="640" y="340" width="300" height="140" />
+  <text x="660" y="372">Learning &amp; Models</text>
+  <text class="labelSmall" x="660" y="396">Data lake / Feature store</text>
+  <text class="labelSmall" x="660" y="416">Training &amp; Canary</text>
+  <text class="labelSmall" x="660" y="436">Model registry</text>
+
+  <!-- Cross Cutting -->
+  <rect class="cross" x="980" y="340" width="230" height="140" />
+  <text x="1000" y="372">Security &amp; Governance</text>
+  <text class="labelSmall" x="1000" y="396">AuthZ / OPA / Vault</text>
+  <text class="labelSmall" x="1000" y="416">Audit &amp; Policies</text>
+  <text class="labelSmall" x="1000" y="436">Risk gating</text>
+
+  <rect class="cross" x="40" y="340" width="180" height="140" />
+  <text x="60" y="372">Observability</text>
+  <text class="labelSmall" x="60" y="396">Metrics / Traces</text>
+  <text class="labelSmall" x="60" y="416">Selector drift</text>
+  <text class="labelSmall" x="60" y="436">Cost KPIs</text>
+
+  <!-- Arrows main flow -->
+  <path class="arrow" d="M240 235 L270 235" />
+  <path class="arrow" d="M450 235 L480 235" />
+  <path class="arrow" d="M680 235 L710 235" />
+  <path class="arrow" d="M920 235 L950 235" />
+
+  <!-- Feedback arrows -->
+  <path class="arrowLoop" d="M1080 160 C1080 120 880 120 880 160" />
+  <path class="arrowLoop" d="M880 310 C880 360 520 360 520 310" />
+  <path class="arrowLoop" d="M520 310 C520 270 300 270 300 310" />
+
+  <text class="labelSmall" x="900" y="140">Iterative refinement</text>
+  <text class="labelSmall" x="600" y="350">Corrections</text>
+  <text class="labelSmall" x="360" y="350">Human feedback</text>
+
+  <!-- Legend -->
+  <rect class="box2" x="40" y="510" width="260" height="100" />
+  <text x="60" y="542">Legend</text>
+  <circle cx="70" cy="568" r="8" fill="#38bdf8" />
+  <text class="labelSmall" x="85" y="572">Primary forward data/control flow</text>
+  <rect x="50" y="580" width="40" height="6" fill="#fbbf24" />
+  <text class="labelSmall" x="95" y="586">Feedback / learning loop</text>
+
+  <!-- Footer -->
+  <text class="labelSmall" x="820" y="600">© 2025 Screen Learning Bot – Reference Architecture</text>
+</svg>

@@ -1,3 +1,5 @@
+![Screen Learning Architecture](./hero-architecture.svg)
+
 # Screen Learning & Autonomous Workflow Execution Platform
 
 ## 1. Expanded Concept & Problem Statement
@@ -22,71 +24,79 @@ Goal: Enable an AI agent to observe a human completing on-screen tasks (e.g., da
 
 ## 2. High-Level Architecture
 
-### Logical Layers
-1. Client Device Layer
-	- Screen Capture & Event Agent
-	- UI Element Introspection (accessibility tree, window titles, DOM for browser automation)
-	- Local Redaction & Encryption Module
-	- Action Executor (sandboxed automation harness)
-2. Ingestion & Streaming Layer
-	- Secure WebRTC / gRPC bidirectional channel
-	- Event & Frame Normalizer
-	- Message Broker (e.g., Kafka / NATS) for decoupling downstream consumers
-3. Perception & Abstraction Layer
-	- Vision Service (element detection, text OCR, region segmentation)
-	- Event → Semantic Action Mapper (sequence labeling / transformer with temporal context)
-	- State Extractor (variable/value identification: e.g., fields, ids, totals)
-4. Workflow Induction & Representation
-	- Sequence Miner (pattern mining, alignment, loop detection)
-	- Branch & Condition Inference (predicate hypothesis via contrasting runs / environment probes)
-	- Workflow Graph Store (versioned DAG with metadata, variable schemas, pre/post-conditions)
-5. Execution Planning & Policy
-	- Planner (maps workflow DAG to actionable execution plan per run; resolves variables)
-	- Robust Locator Resolver (multi-strategy element targeting: accessibility id, text, CV template, spatial relation, LLM-based reasoning)
-	- Retry / Backoff & Recovery Strategies (heuristic + learned)
-6. Feedback & Oversight Layer
-	- Supervision Console (step timeline, diffs, confidence, sandbox playback)
-	- Correction Capture (edits: merge, reorder, annotate, guard condition)
-	- Evaluation Service (shadow run comparison metrics)
-7. Learning & Model Training Pipeline
-	- Data Lake (raw, redacted, feature-engineered)
-	- Feature Store (fingerprints of elements, action embeddings)
-	- Training Orchestrator (scheduled & on-demand fine-tunes; offline + RL from corrections)
-	- Model Registry (versioning, rollback)
-	- Online Inference Gate (canary + metrics)
-8. Knowledge & Metadata Layer
-	- Selector Knowledge Base (historical locators with success metrics)
-	- Domain Ontology (standardized action taxonomy)
-	- Run History & Audit Logs
-9. Security & Governance
-	- AuthN/AuthZ (OIDC + scoped tokens)
-	- Secrets Vault (no plaintext credentials in workflows; tokenization)
-	- Policy Engine (OPA) for action approval rules
-10. Observability
-	 - Metrics (latency, success rates, step retry counts)
-	 - Traces (correlate user session → workflow version → run)
-	 - Alerts (selector failure spikes, anomaly in action distribution)
+### MVP Architecture (Phase 1)
+**Monolithic Application Approach**
+1. **Screen Capture Module**
+   - Screenshot capture with configurable intervals
+   - Mouse/keyboard event logging with timestamps
+   - Window/application context tracking
 
-### Data & Control Flow (Narrative)
-1. Human performs task; client agent streams event batches + sampled frames.
-2. Ingestion normalizes and publishes to broker topics (events, frames, accessibility trees).
-3. Perception services enrich events with recognized elements + text; outputs semantic candidates.
-4. Workflow induction aggregates sequences; constructs/updates a workflow graph candidate (v0).
-5. Human reviews candidate in console; edits accepted → version v1.
-6. Autonomous run requested: Planner pulls latest stable version, resolves variables, generates execution plan.
-7. Executor on client replays actions with locator resolution strategies; each step validated (post-condition assertions).
-8. Failures or ambiguities escalate to human via real-time console (pause / approve / adjust).
-9. Corrections + run logs feed back into training pipelines and selector success statistics.
+2. **Element Detection**
+   - OS accessibility API integration
+   - Basic element fingerprinting (text, role, position)
+   - Simple coordinate-based fallback
 
-### Deployment Topology (Cloud)
-- Microservices (containerized) orchestrated via Kubernetes (or ECS) with service mesh (e.g., Istio) for mTLS.
-- High-throughput broker (Kafka) for event fan-out; low-latency RPC via gRPC for synchronous steps (locator resolution).
-- Object storage (S3/GCS) for redacted frame archives (short retention) and data lake (partitioned by org, retention policies).
-- Vector database (e.g., Weaviate / Pinecone / pgvector) for element & action embedding retrieval.
-- Relational DB (PostgreSQL) for workflow metadata, versioning, audit logs.
-- Redis for short-lived run state & rate limiting.
-- Feature Store (Feast) over object storage + offline datasets.
-- CI/CD pipelines promoting model and code artifacts (GitOps + model registry).
+3. **Workflow Storage**
+   - Local file-based workflow definitions (JSON/YAML)
+   - Step sequence with element selectors and actions
+   - Basic versioning and metadata
+
+4. **Execution Engine**
+   - Step-by-step workflow replay
+   - Element location with retry logic
+   - Manual intervention triggers
+
+5. **Simple Web Interface**
+   - Workflow creation and editing
+   - Execution monitoring and control
+   - Basic step correction interface
+
+### Production Architecture (Phases 2-3)
+**Microservices Approach**
+1. **Client Device Layer**
+   - Screen Capture & Event Agent
+   - UI Element Introspection (accessibility tree, window titles, DOM)
+   - Local Redaction & Encryption Module
+   - Action Executor (sandboxed automation harness)
+
+2. **Backend Services**
+   - Workflow Management Service
+   - Execution Orchestration Service
+   - Element Recognition Service
+   - User Management & Authentication
+
+3. **Data Layer**
+   - Workflow Graph Store (versioned DAG with metadata)
+   - Element Selector Knowledge Base
+   - Execution History & Audit Logs
+   - Configuration & Policy Storage
+
+4. **ML & Intelligence Layer** (Phase 3)
+   - Vision Service (element detection, OCR, segmentation)
+   - Semantic Action Mapper
+   - Pattern Recognition & Workflow Induction
+   - Confidence & Risk Assessment Models
+
+5. **Security & Governance**
+   - Authentication & Authorization
+   - Policy Engine for action approval
+   - Audit & Compliance Logging
+   - Data Encryption & Privacy Controls
+
+### Simplified Data Flow (MVP)
+1. **Capture Phase**: Record screen + events to local files during human task execution
+2. **Analysis Phase**: Parse events and identify UI elements using accessibility APIs
+3. **Workflow Creation**: Generate step sequence with element selectors and actions
+4. **Manual Review**: Human validates and corrects workflow steps via web interface
+5. **Execution Phase**: Replay workflow by locating elements and executing actions
+6. **Monitoring**: Track success/failure and trigger human intervention when needed
+
+### Enhanced Data Flow (Production)
+1. **Streaming Capture**: Real-time event streaming to backend services
+2. **Intelligent Processing**: ML-enhanced element recognition and workflow inference
+3. **Distributed Execution**: Multi-machine workflow deployment and coordination
+4. **Continuous Learning**: Feedback incorporation and model improvement
+5. **Advanced Monitoring**: Drift detection, performance optimization, and scaling
 
 ### Workflow Representation (Suggested Schema)
 ```
@@ -118,17 +128,32 @@ WorkflowVersion {
 ## 3. Uncertainties & Difficulties
 Categorized for clarity.
 
-### Technical
-1. Robust Cross-App Element Identification: Dynamic IDs, canvas rendering, virtualization, remote desktops hinder stable selectors.
-2. Inferring Branch Logic: Limited examples may under-specify conditions; risk of overfitting or hallucinating predicates.
-3. Temporal Variability: Latency or asynchronous UI loads require adaptive waits vs. brittle sleeps.
-4. Generalization of Learned Workflows: A workflow recorded on one resolution/theme may fail on another.
-5. Data Efficiency: Getting enough varied labeled corrections to train high-quality abstraction models without heavy manual annotation.
-6. Action Safety Modeling: Predicting risk before execution with limited context.
-7. Mixed Modal Fusion: Synchronizing OCR text, accessibility trees, and pixel regions into a coherent state snapshot.
-8. Low-Latency Locator Resolution: Balancing ensemble strategies with real-time execution constraints.
-9. Drift Detection: Deciding when a failure implies selector drift vs. transient glitch.
-10. Variable Extraction: Determining which textual tokens are parameters vs. static UI artifacts.
+### Technical (Prioritized by Risk)
+
+**Critical (Must Solve for MVP)**
+1. **Element Identification Stability**: Dynamic IDs, canvas rendering, virtualization make selectors brittle
+   - *Mitigation*: Multi-strategy targeting (accessibility + visual + text + spatial relations)
+   - *Validation*: Test on target applications with UI updates
+2. **Temporal Variability**: Async UI loads require adaptive waits vs. brittle sleeps
+   - *Mitigation*: Element presence polling with exponential backoff
+   - *Validation*: Test workflows under varying network/system loads
+3. **Workflow Generalization**: Cross-resolution/theme compatibility
+   - *Mitigation*: Relative positioning and accessibility-first targeting
+   - *Validation*: Test same workflow across 3+ environments
+
+**High Priority (Phase 2)**
+4. **Action Safety Modeling**: Preventing destructive actions without proper validation
+   - *Mitigation*: Action classification with mandatory confirmation for high-risk operations
+5. **Drift Detection**: Distinguishing selector failure from transient issues
+   - *Mitigation*: Statistical thresholds and retry patterns
+6. **Variable Extraction**: Identifying dynamic vs. static content in workflows
+   - *Mitigation*: Pattern analysis across multiple workflow runs
+
+**Lower Priority (Phase 3)**
+7. **Branch Logic Inference**: Complex conditional workflows from limited examples
+8. **Data Efficiency**: Training models without extensive manual annotation
+9. **Low-Latency Resolution**: Real-time constraint optimization
+10. **Mixed Modal Fusion**: Advanced perception pipeline integration
 
 ### Privacy & Security
 11. On-Device Redaction Accuracy: False negatives risk leakage; false positives reduce utility.
@@ -155,34 +180,110 @@ Categorized for clarity.
 24. Continual Learning without Catastrophic Forgetting: Incorporating rapid corrections while maintaining stability.
 25. Confidence Calibration: Reliable probability estimates for step success to drive guardrails.
 
-## 4. Suggested Initial Milestones
-1. M1: Minimal Capture & Replay (single linear workflow, same machine) – baseline reliability metrics.
-2. M2: Element Abstraction & Robust Locators (multi-strategy fallback).
-3. M3: Supervision Console + Editable Steps + Versioning.
-4. M4: Branch & Variable Inference (simple parameterization + loops).
-5. M5: Feedback-Driven Learning Loop (store corrections → model updates).
-6. M6: Security & Privacy Hardening (redaction, audit, policy engine).
-7. M7: Shadow Mode Deployment & Drift Monitoring.
-8. M8: Autonomous Execution with Guardrails (confidence-based gating).
-9. M9: Cost Optimization & Scaling (adaptive capture, model distillation).
+## 4. Revised Initial Milestones (Simplified Approach)
 
-## 5. Tech Stack (Indicative)
-- Client Agent: Rust (performance, cross-platform) + Python bindings; WebRTC for streaming; OS-specific accessibility APIs.
-- Perception: Python microservices (FastAPI) w/ PyTorch models; GPU inference; Triton Server.
-- Stream & Storage: Kafka, S3, PostgreSQL, Redis, Vector DB (pgvector or dedicated).
-- Workflow & Planner: TypeScript/Node or Go (strong concurrency) with gRPC APIs.
-- Console UI: React + WebSocket for real-time step updates.
-- Infra: Kubernetes, Istio, Argo CD (GitOps), Argo Workflows (training jobs), Prometheus/Grafana, OpenTelemetry.
-- Security: OIDC (Keycloak / Auth0), Vault for secrets, OPA for policy.
+### Phase 1: Proof of Concept (Months 1-3)
+1. **M1: Basic Screen Recorder + Simple Replay** 
+   - File-based screen recording with mouse/keyboard events
+   - Simple same-machine replay using recorded coordinates
+   - Target: Single desktop application, linear workflows only
+   - Success metric: 80% replay success on same machine/resolution
 
-## 6. Metrics & KPIs
-- Workflow Induction Precision/Recall (semantic step alignment vs. human-labeled baseline)
-- First-Attempt Step Success Rate
-- Mean Time to Human Intervention (MTTHI)
-- Drift Incidents / Week
-- Redaction False Negative Rate
-- Cost per Successful Automated Run
-- Confidence Calibration (Brier score)
+2. **M2: Element Identification Validation**
+   - Test accessibility API stability across target applications
+   - Implement xpath/CSS selector fallbacks for web apps
+   - Evaluate element identification success rates
+   - Success metric: 90% element location accuracy after UI changes
+
+3. **M3: Workflow Abstraction Prototype**
+   - Manual workflow definition interface
+   - Basic step sequencing and parameterization
+   - Validate core hypothesis with 5-10 real workflows
+   - Success metric: 3+ workflows successfully abstracted and replayed
+
+### Phase 2: MVP Development (Months 4-8)
+4. **M4: Monolithic Application with Basic UI**
+   - Single application handling capture, storage, and replay
+   - Simple web interface for workflow management
+   - Local file storage (defer distributed systems)
+   - Success metric: End-to-end workflow creation and execution
+
+5. **M5: Enhanced Element Targeting**
+   - Multi-strategy element location (accessibility + visual + text-based)
+   - Graceful degradation when primary selectors fail
+   - Element stability monitoring and alerts
+   - Success metric: 95% first-attempt element location success
+
+6. **M6: Basic Security & Privacy**
+   - Local data encryption and secure storage
+   - Configurable application/window exclusion lists
+   - Basic audit logging
+   - Success metric: Pass security review for pilot deployment
+
+### Phase 3: Production Readiness (Months 9-12)
+7. **M7: Human-in-the-Loop Interface**
+   - Real-time workflow execution monitoring
+   - Step-by-step approval and correction interface
+   - Workflow versioning and rollback capabilities
+   - Success metric: <5 minutes average time for human intervention
+
+8. **M8: Cross-Environment Support**
+   - Support for different screen resolutions and themes
+   - Multi-machine workflow deployment
+   - Basic drift detection and alerting
+   - Success metric: 80% success rate across different environments
+
+9. **M9: Production Deployment & Monitoring**
+   - Comprehensive logging and metrics collection
+   - Performance optimization and cost analysis
+   - Pilot deployment with 3-5 real business workflows
+   - Success metric: Positive ROI demonstrated for pilot workflows
+
+## 5. Tech Stack (Phased Approach)
+
+### Phase 1 (MVP)
+- **Client Agent**: Python with pyautogui/pynput for screen capture and automation
+- **Storage**: Local SQLite database and file system
+- **UI**: Simple web interface (Flask/FastAPI + basic HTML/CSS)
+- **Element Location**: OS accessibility APIs (Windows UIA, macOS AX, Linux AT-SPI)
+- **Workflow Storage**: JSON/YAML files with versioning
+
+### Phase 2 (Enhanced)
+- **Client Agent**: Migrate to Rust for performance with Python bindings
+- **Backend**: Node.js/TypeScript or Go microservices
+- **Database**: PostgreSQL for metadata, Redis for caching
+- **UI**: React frontend with real-time updates
+- **Streaming**: WebRTC or WebSocket for remote execution
+
+### Phase 3 (Production Scale)
+- **Infrastructure**: Kubernetes with service mesh (Istio)
+- **Message Broker**: Kafka for event streaming
+- **Object Storage**: S3/GCS for frame archives and data lake
+- **Vector Database**: pgvector or dedicated solution for embeddings
+- **ML Platform**: PyTorch with Triton Server for inference
+- **Security**: OIDC authentication, Vault for secrets, OPA for policies
+- **Observability**: Prometheus/Grafana, OpenTelemetry tracing
+
+## 6. Success Metrics & KPIs
+
+### Phase 1 Targets
+- **Element Location Accuracy**: >90% after UI changes
+- **Replay Success Rate**: >80% on same machine/resolution
+- **Workflow Abstraction**: 3+ real workflows successfully captured and replayed
+
+### Phase 2 Targets  
+- **First-Attempt Step Success**: >95%
+- **Cross-Environment Success**: >80% across different resolutions/themes
+- **Human Intervention Rate**: <20% of workflow executions
+- **Average Intervention Time**: <5 minutes per workflow
+
+### Production KPIs
+- **End-to-End Workflow Success**: >95%
+- **Mean Time to Human Intervention** (MTTHI): <10 minutes
+- **Workflow Drift Incidents**: <2 per week per workflow
+- **Cost per Successful Run**: Track and optimize
+- **Privacy Compliance**: 0% redaction false negatives
+- **ROI Threshold**: Positive ROI within 6 months for pilot workflows
 
 ## 7. Risk Mitigation Strategies
 - Sandbox Rehearsal: Run new workflow versions against recorded sessions before live execution.
@@ -191,12 +292,35 @@ Categorized for clarity.
 - Data Minimization: Discard raw frames after feature extraction (except for a small retention window).
 - Fallback to Human: Automatic escalation channel (Slack / email) with context snapshot.
 
-## 8. Future Enhancements
-- Natural Language Task Authoring ("Automate monthly invoice reconciliation") → synthetic workflow generation.
-- Multi-App Session Reasoning (spanning browser + native apps) with global context graph.
-- Reinforcement Learning for Planner Policies optimizing latency vs. reliability.
-- Transfer Learning for New Apps using similarity in element embeddings.
-- Federated On-Device Fine-Tuning for privacy-sensitive orgs.
+## 8. Implementation Recommendations
+
+### Start Simple, Scale Smart
+1. **Begin with MVP monolith** - avoid microservices complexity until proven need
+2. **Target specific applications first** - master 2-3 apps before generalization
+3. **Manual workflow definition** - defer AI-powered workflow inference until proven element targeting
+4. **Local-first approach** - establish core functionality before cloud deployment
+5. **Validate core hypothesis early** - prove reliable element identification before building complex features
+
+### Critical Success Factors
+1. **Element Identification Reliability** - This is the foundational capability that determines project viability
+2. **User Experience Simplicity** - Complex supervision interfaces will limit adoption
+3. **Security by Design** - Privacy and security cannot be retrofitted
+4. **Cost-Effective Scaling** - Understand unit economics before scaling
+5. **Measurable Business Value** - Focus on workflows with clear ROI
+
+### Next Steps for Development
+1. **Prototype Phase 1 M1-M3** to validate technical feasibility
+2. **Choose 3-5 specific business workflows** as initial targets
+3. **Build element identification test suite** for target applications
+4. **Define minimum viable workflow complexity** (linear, single-app only)
+5. **Establish development and testing environment**
+
+## 9. Future Enhancements (Post-MVP)
+- Natural Language Task Authoring for workflow creation
+- Multi-App Session Reasoning across application boundaries  
+- Advanced ML for workflow optimization and adaptation
+- Transfer Learning for rapid new application support
+- Federated Learning for privacy-sensitive deployments
 
 ---
 This document sets a foundation for iterative design, de-risking, and milestone-driven delivery of an AI-driven screen workflow automation platform with human-in-the-loop learning.
